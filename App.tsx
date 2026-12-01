@@ -1,15 +1,16 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Home, Users, CalendarDays, BarChart3, MapPin, Trophy, Target, Sparkles, Heart, ListOrdered, Shield, Crown, CircleDot } from "lucide-react";
-import instagramLogoUrl from "./assets/92b8c2b727dc6b41-image_search_0_instagram_official_logo_app_icon.png";
-import tiktokLogoUrl from "./assets/2c6e33d09c1691be-image_search_1_tiktok_official_logo_app_icon.jpg";
-import stallonesUrl from "./assets/c2fe8a3842b13144-los_stallones.jpg";
-import jagermeisterUrl from "./assets/e64ef8ba93a09eda-jagermeister.jpg";
-import titaniUrl from "./assets/473d08423977f7ba-titani.jpg";
-import sobriUrl from "./assets/2395056cc52baf79-sobri.jpg";
-import eaglesUrl from "./assets/5bd91d20ff15d80e-eagles.jpg";
-import merliUrl from "./assets/c558b6aa5c64817c-merli.jpg";
+import instagramLogoUrl from "container:///mnt/data/src/assets/92b8c2b727dc6b41-image_search_0_instagram_official_logo_app_icon.png";
+import tiktokLogoUrl from "container:///mnt/data/src/assets/2c6e33d09c1691be-image_search_1_tiktok_official_logo_app_icon.jpg";
+import stallonesUrl from "container:///mnt/data/src/assets/c2fe8a3842b13144-los_stallones.jpg";
+import jagermeisterUrl from "container:///mnt/data/src/assets/e64ef8ba93a09eda-jagermeister.jpg";
+import titaniUrl from "container:///mnt/data/src/assets/473d08423977f7ba-titani.jpg";
+import sobriUrl from "container:///mnt/data/src/assets/2395056cc52baf79-sobri.jpg";
+import eaglesUrl from "container:///mnt/data/src/assets/5bd91d20ff15d80e-eagles.jpg";
+import merliUrl from "container:///mnt/data/src/assets/c558b6aa5c64817c-merli.jpg";
+import heroPhotoUrl from "container:///mnt/data/src/assets/398ec0d3ac9f3369-img-u7533610365869994734-1.jpg";
 
-type Role = "Portiere" | "Difensore" | "Terzino Destro" | "Terzino Sinistro" | "Ala Destra" | "Ala Sinistra" | "Centrocampista" | "Attaccante";
+type Role = "Portiere" | "Difensore" | "Ala Destra" | "Ala Sinistra" | "Centrocampista" | "Attaccante";
 type JerseyColor = "Rosa" | "Viola" | "Verde" | "Rosso" | "Blu" | "Giallo" | "Nero";
 type Player = { id: string; name: string; number: number; role: Role; goals: number; assists: number; presenze: number; jerseyColor?: JerseyColor; isCaptain?: boolean };
 type Match = { id: string; matchday?: number; date: string; opponent: string; homeAway: "Casa" | "Trasferta"; place: string; played: boolean; homeScore: number | null; awayScore: number | null; events?: any[] };
@@ -18,7 +19,7 @@ type Tab = "home" | "rosa" | "calendario" | "classifica" | "stats";
 const TEAM_NAME = "Los Stallones";
 const SITE_TITLE = "Los Stallones";
 const COACH_NAME = "Fabrizio Carrabba";
-const ROLES: Role[] = ["Portiere", "Difensore", "Terzino Destro", "Terzino Sinistro", "Ala Destra", "Ala Sinistra", "Centrocampista", "Attaccante"];
+const ROLES: Role[] = ["Portiere", "Difensore", "Ala Destra", "Ala Sinistra", "Centrocampista", "Attaccante"];
 const JERSEY_COLORS: JerseyColor[] = ["Rosa", "Viola", "Verde", "Rosso", "Blu", "Giallo", "Nero"];
 const JERSEY_STYLE: Record<JerseyColor, { bg: string; dark: string; text: string; trim: string }> = {
   Rosa: { bg: "#FF4FA3", dark: "#7A1C4F", text: "#ffffff", trim: "#FFD6EA" },
@@ -29,7 +30,7 @@ const JERSEY_STYLE: Record<JerseyColor, { bg: string; dark: string; text: string
   Giallo: { bg: "#eab308", dark: "#a16207", text: "#1c1917", trim: "#FF4FA3" },
   Nero: { bg: "#27272a", dark: "#09090b", text: "#ffffff", trim: "#FF4FA3" },
 };
-const ROLE_COLOR: Record<Role, string> = { Portiere: "bg-pink-400/20 text-pink-200 border-pink-400/40", Difensore: "bg-purple-400/20 text-purple-200 border-purple-400/40", "Terzino Destro": "bg-violet-400/20 text-violet-200 border-violet-400/40", "Terzino Sinistro": "bg-fuchsia-400/20 text-fuchsia-200 border-fuchsia-400/40", "Ala Destra": "bg-violet-400/20 text-violet-200 border-violet-400/40", "Ala Sinistra": "bg-fuchsia-400/20 text-fuchsia-200 border-fuchsia-400/40", Centrocampista: "bg-fuchsia-400/20 text-fuchsia-200 border-fuchsia-400/40", Attaccante: "bg-rose-400/20 text-rose-200 border-rose-400/40" };
+const ROLE_COLOR: Record<Role, string> = { Portiere: "bg-pink-400/20 text-pink-200 border-pink-400/40", Difensore: "bg-purple-400/20 text-purple-200 border-purple-400/40", "Ala Destra": "bg-violet-400/20 text-violet-200 border-violet-400/40", "Ala Sinistra": "bg-fuchsia-400/20 text-fuchsia-200 border-fuchsia-400/40", Centrocampista: "bg-fuchsia-400/20 text-fuchsia-200 border-fuchsia-400/40", Attaccante: "bg-rose-400/20 text-rose-200 border-rose-400/40" };
 
 const LOGOS: Record<string, string> = {
   "LOS STALLONES": stallonesUrl,
@@ -123,7 +124,7 @@ function PlayerAvatar({ player, size = 48 }: { player: Player; size?: number }) 
 }
 
 const SEED_PLAYERS = [
-  { name:"Gianluca Spreafico", number:1, role:"Portiere", goals:0, assists:0, presenze:3, jerseyColor:"Viola", isCaptain:false },
+  { name:"Gianluca Spreafico", number:1, role:"Portiere", goals:0, assists:1, presenze:3, jerseyColor:"Viola", isCaptain:false },
   { name:"Minta Mecfedden", number:4, role:"Difensore", goals:0, assists:0, presenze:4, jerseyColor:"Viola", isCaptain:false },
   { name:"Riccardo Sorrentino", number:7, role:"Attaccante", goals:2, assists:0, presenze:4, jerseyColor:"Viola", isCaptain:false },
   { name:"Emanuele Rossetti", number:9, role:"Attaccante", goals:12, assists:3, presenze:3, jerseyColor:"Viola", isCaptain:false },
@@ -165,6 +166,13 @@ export default function App() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
   const [roleFilter, setRoleFilter] = useState<"Tutti"|Role>("Tutti");
+  const [showAdd, setShowAdd] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [addMsg, setAddMsg] = useState("");
+  const [newName, setNewName] = useState("");
+  const [newNumber, setNewNumber] = useState("");
+  const [newRole, setNewRole] = useState<Role>("Centrocampista");
+  const addKeyRef = useRef("");
 
   useEffect(()=>{ document.title = SITE_TITLE; },[]);
 
@@ -192,6 +200,34 @@ export default function App() {
       } finally { setLoading(false); }
     })();
   },[]);
+
+  async function reloadRecords() {
+    const res = await fetch("actions", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ action:"records.list", args:{ collection:"players" } }) });
+    const json = await res.json().catch(()=>({}));
+    if (!res.ok || json.error) throw new Error(json.error || "Errore di caricamento");
+    const pls: Player[] = (json.data.records||[]).map((r:any)=>({ id:r.id, ...r.value }));
+    if (pls.length) setPlayers(pls.sort((a,b)=>a.number-b.number));
+  }
+  async function createRow(value: Record<string, unknown>) {
+    const res = await fetch("actions", { method:"POST", headers:{ "content-type":"application/json" }, body: JSON.stringify({ action:"records.create", args:{ collection:"players", value, idempotency_key: addKeyRef.current } }) });
+    const json = await res.json().catch(()=>({}));
+    if (!res.ok || json.error) throw new Error(json.error || "Salvataggio non riuscito");
+    return json.data;
+  }
+  async function handleAddPlayer() {
+    const name = newName.trim(); const number = Number(newNumber);
+    if (!name || !Number.isFinite(number) || number < 1 || number > 99) { setAddMsg("Inserisci nome e un numero di maglia tra 1 e 99."); return; }
+    if (!addKeyRef.current) addKeyRef.current = "add-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8);
+    setSaving(true); setAddMsg("");
+    let saved = 0; let error: string | null = null;
+    try { await createRow({ name, number, role:newRole, goals:0, assists:0, presenze:0, jerseyColor:"Viola", isCaptain:false }); saved += 1; }
+    catch (e) { error = e instanceof Error ? e.message : String(e); }
+    let reloadError: string | null = null;
+    try { if (saved) await reloadRecords(); } catch (e) { reloadError = e instanceof Error ? e.message : String(e); }
+    if (saved && !reloadError) { setAddMsg("Giocatore aggiunto e salvato."); setNewName(""); setNewNumber(""); addKeyRef.current=""; setShowAdd(false); }
+    else setAddMsg(error || reloadError || "Salvataggio non riuscito.");
+    setSaving(false);
+  }
 
   const sortedMatches = useMemo(()=> [...matches].sort((a,b)=>(a.matchday||99)-(b.matchday||99) || a.date.localeCompare(b.date)), [matches]);
   const nextMatch = useMemo(()=> sortedMatches.find(m=>!m.played) || null, [sortedMatches]);
@@ -247,11 +283,12 @@ export default function App() {
       <main className="max-w-3xl mx-auto px-4 pb-28">
         {tab==="home" && (
           <div className="space-y-5 mt-4">
-            <section className="rounded-3xl border p-6 flex flex-col items-center justify-center text-center" style={{borderColor:"#FF4FA3", background:"linear-gradient(160deg,#3B1160 0%,#A855F7 58%,#FF4FA3 125%)"}}>
-              <div className="w-full flex items-center justify-center mx-auto">
-                <div className="bg-white rounded-[2rem] p-3 mx-auto" style={{border:"4px solid #FF4FA3", boxShadow:"0 0 0 6px rgba(255,79,163,.25), 0 18px 45px rgba(255,79,163,.45)"}}>
-                  <img src={stallonesUrl} alt={`Logo ${teamName}`} className="w-44 h-44 sm:w-52 sm:h-52 object-cover rounded-[1.6rem] mx-auto block"/>
+            <section className="rounded-3xl border p-6 flex flex-col items-center justify-center text-center" style={{borderColor:"#FF4FA3", background:`linear-gradient(160deg, rgba(59,17,96,.88) 0%, rgba(168,85,247,.72) 58%, rgba(255,79,163,.80) 125%), url(${heroPhotoUrl})`, backgroundSize:"cover", backgroundPosition:"center"}}>
+              <div className="w-full flex flex-col items-center justify-center mx-auto">
+                <div className="bg-white rounded-[2rem] p-2 mx-auto" style={{border:"4px solid #FF4FA3", boxShadow:"0 0 0 6px rgba(255,79,163,.25), 0 18px 45px rgba(255,79,163,.45)"}}>
+                  <img src={heroPhotoUrl} alt={`Foto squadra ${teamName}`} className="w-64 h-64 sm:w-80 sm:h-80 object-cover rounded-[1.6rem] mx-auto block"/>
                 </div>
+                <div className="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 border border-white/40 bg-black/35"><img src={stallonesUrl} alt={`Logo ${teamName}`} className="w-8 h-8 object-cover rounded-full"/><span className="text-xs font-extrabold tracking-[.18em]">LOS STALLONES</span></div>
               </div>
               <h2 className="font-cond font-extrabold mt-4 leading-none text-center w-full mx-auto" style={{fontSize:"clamp(2rem,8vw,3rem)", color:"#FFFFFF", textShadow:"0 2px 18px rgba(255,79,163,.65)"}}>{SITE_TITLE}</h2>
               <p className="mt-2 text-base font-semibold text-center" style={{color:"#FFD6EA"}}>Squadra del cuore</p>
@@ -342,7 +379,20 @@ export default function App() {
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-cond font-bold text-2xl flex items-center gap-2"><Users size={20} style={{color:"var(--accent)"}}/> Rosa ufficiale</h2>
               <span className="text-xs px-2 py-1 rounded-full border shrink-0" style={{borderColor:"var(--line)", color:"var(--muted)"}}>{players.length} giocatori · per numero</span>
+              <button onClick={()=>{ setShowAdd(v=>!v); setAddMsg(""); if(!addKeyRef.current) addKeyRef.current="add-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8); }} className="shrink-0 px-3 py-2 rounded-full text-sm font-extrabold text-white" style={{background:"#FF4FA3", border:"2px solid rgba(255,255,255,.5)"}} aria-expanded={showAdd}>＋ Aggiungi giocatore</button>
             </div>
+            {showAdd && (
+              <div className="rounded-3xl border p-4 space-y-3" style={{borderColor:"#FF4FA3", background:"var(--surface-2)"}}>
+                <label className="block text-sm font-bold">Nome<input value={newName} onChange={e=>setNewName(e.target.value)} placeholder="Nome e cognome" className="mt-1 w-full px-3 py-2.5 rounded-xl border bg-black/25 text-white" style={{borderColor:"var(--line)"}} /></label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="block text-sm font-bold">Numero<input value={newNumber} onChange={e=>setNewNumber(e.target.value)} inputMode="numeric" placeholder="Es. 11" className="mt-1 w-full px-3 py-2.5 rounded-xl border bg-black/25 text-white" style={{borderColor:"var(--line)"}} /></label>
+                  <label className="block text-sm font-bold">Ruolo<select value={newRole} onChange={e=>setNewRole(e.target.value as Role)} className="mt-1 w-full px-3 py-2.5 rounded-xl border bg-black/25 text-white" style={{borderColor:"var(--line)"}}>{ROLES.map(r=>(<option key={r} value={r}>{r}</option>))}</select></label>
+                </div>
+                <button onClick={handleAddPlayer} disabled={saving} className="w-full py-3 rounded-2xl font-extrabold text-white disabled:opacity-60" style={{background:"#FF4FA3"}}>{saving? "Salvataggio…" : "Salva giocatore"}</button>
+                {addMsg && <p className="text-sm font-semibold" style={{color: addMsg.includes("aggiunto")? "#FF6FB5":"#FCA5A5"}}>{addMsg}</p>}
+              </div>
+            )}
+            {!showAdd && addMsg && <p className="text-sm font-semibold" style={{color:"#FF6FB5"}}>{addMsg}</p>}
             {captain && (
               <div className="w-full rounded-3xl border p-4 text-left flex items-center gap-4" style={{borderColor:"#FF4FA3", background:"linear-gradient(135deg, rgba(255,79,163,.28), rgba(168,85,247,.22))", boxShadow:"0 0 0 2px rgba(255,79,163,.45), 0 14px 30px rgba(255,79,163,.25)"}}>
                 <PlayerAvatar player={captain} size={72}/>
@@ -491,10 +541,13 @@ export default function App() {
         </footer>
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur" style={{background:"rgba(42,10,59,.96)", borderColor:"var(--line)", paddingBottom:"env(safe-area-inset-bottom)"}}>
-        <div className="max-w-3xl mx-auto grid grid-cols-5">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur" style={{background:"rgba(42,10,59,.97)", borderColor:"var(--line)", paddingBottom:"env(safe-area-inset-bottom)"}}>
+        <div className="max-w-3xl mx-auto grid grid-cols-5" style={{minHeight:"82px"}}>
           {([{id:"home",l:"Home",I:Home},{id:"rosa",l:"Rosa",I:Users},{id:"calendario",l:"Calendario",I:CalendarDays},{id:"classifica",l:"Classifica",I:ListOrdered},{id:"stats",l:"Statistiche",I:BarChart3}] as const).map(({id,l,I})=>(
-            <button key={id} onClick={()=>setTab(id)} className="py-2.5 flex flex-col items-center gap-0.5 text-[10px] font-bold px-0.5" style={{color: tab===id? "var(--accent)":"#C084FC"}}><I size={21}/>{l}</button>
+            <button key={id} onClick={()=>setTab(id)} className="py-2 flex flex-col items-center justify-center gap-1 font-extrabold px-0.5 min-h-[82px] leading-none" style={{color: tab===id? "#FF4FA3":"#E9D5FF", fontSize:"clamp(11px,3.4vw,14px)"}} aria-current={tab===id? "page": undefined}>
+              <span className="flex items-center justify-center rounded-full shrink-0" style={{width:52, height:52, background: tab===id? "#FF4FA3":"rgba(255,255,255,.08)", border: tab===id? "2px solid #FFFFFF":"2px solid rgba(255,255,255,.18)", boxShadow: tab===id? "0 8px 22px rgba(255,79,163,.6)":"none", color: tab===id? "#FFFFFF":"#E9D5FF"}}><I size={30} strokeWidth={2.4}/></span>
+              <span style={{whiteSpace:"nowrap"}}>{l}</span>
+            </button>
           ))}
         </div>
       </nav>
